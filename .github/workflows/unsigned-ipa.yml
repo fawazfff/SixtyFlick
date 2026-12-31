@@ -7,7 +7,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: "fawazibrahim/2026-12-31-95834 AM"
+          ref: a993177
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate project
