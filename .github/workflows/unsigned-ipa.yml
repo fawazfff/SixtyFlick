@@ -1,0 +1,31 @@
+name: Unsigned IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "fawazibrahim/2026-12-31-95834 AM"
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build unsigned app
+        run: |
+          xcodebuild build -project App.xcodeproj -scheme App \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Package IPA
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | head -1)
+          echo "App: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r SixtyFlick-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SixtyFlick-unsigned-ipa
+          path: SixtyFlick-unsigned.ipa
