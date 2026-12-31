@@ -1,0 +1,22 @@
+name: Simulator App
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8dc9bd7ac0c507b25f4c077f2f60f43a4b688883
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build simulator app
+        run: |
+          xcodebuild build -project App.xcodeproj -scheme App -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          APP=$(find build/Build/Products -maxdepth 2 -name '*.app' | head -1)
+          cd "$(dirname "$APP")"
+          zip -r "$GITHUB_WORKSPACE/SixtyFlick-simulator.zip" "$(basename "$APP")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SixtyFlick-simulator
+          path: SixtyFlick-simulator.zip
